@@ -1,10 +1,23 @@
 from pathlib import Path
 import json
+import re
 from typing import Any
 import joblib
 import pandas as pd
 
 from backend.schemas import PredictRequest, PredictResponse
+
+
+def _parse_owner_tier(owner_val: str) -> int:
+    text = str(owner_val).lower().strip()
+    if "first" in text or text == "1":
+        return 1
+    if "second" in text or text == "2":
+        return 2
+    if "third" in text or text == "3":
+        return 3
+    match = re.search(r"\d+", text)
+    return max(1, int(match.group())) if match else 1
 
 
 class CarPricePredictor:
@@ -22,26 +35,33 @@ class CarPricePredictor:
     def is_loaded(self) -> bool:
         return self.model is not None and bool(self.metadata)
 
-    def _compute_car_age(self, payload: PredictRequest) -> float:
-        if payload.car_age is not None:
-            return float(payload.car_age)
-        ref_year = int(self.metadata.get("reference_year", 2024))
-        return float(max(0, ref_year - int(payload.year)))
+    def _resolve_year_and_age(self, payload: PredictRequest) -> tuple[int, float]:
+        ref_year = int(self.metadata.get("reference_year", 2026))
+        if payload.year is not None:
+            year = int(payload.year)
+            age = float(max(0.0, ref_year - year))
+        else:
+            age = float(max(0.0, payload.car_age if payload.car_age is not None else 0.0))
+            year = int(max(1980, round(ref_year - age)))
+        return year, age
 
     def predict(self, payload: PredictRequest) -> PredictResponse:
         if not self.is_loaded:
             raise RuntimeError("Model and metadata are not loaded.")
 
-        car_age = self._compute_car_age(payload)
+        year, age = self._resolve_year_and_age(payload)
         row = pd.DataFrame(
             [
                 {
                     "Brand": payload.brand.strip(),
-                    "model": payload.model.strip(),
-                    "car_age": car_age,
+                    "Model": payload.model.strip(),
+                    "Year": year,
+                    "vehicle_age": age,
+                    "car_age": age,
                     "km_driven": float(payload.km_driven),
-                    "FuelType": payload.fuel_type.strip(),
-                    "Transmission": payload.transmission,
+                    "owner_tier": _parse_owner_tier(payload.owner),
+                    "FuelType": payload.fuel_type.strip().title(),
+                    "Transmission": payload.transmission.strip().title(),
                     "Owner": payload.owner.strip(),
                 }
             ]
