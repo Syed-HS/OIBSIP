@@ -2,8 +2,8 @@
 
 ## Task 1: Car Price Valuation API & Web App
 - **Live Demo:** https://oibsip-car-price-valuation.onrender.com
-- **Dataset:** 9,582 cleaned listings (eference_year: 2024, 39 brands, 330 models in metadata)
-- **Model:** Ridge Regression (log1p target transform, 1.0.0)
+- **Dataset:** 9,582 cleaned listings (reference_year: 2024, 39 brands, 330 models in metadata)
+- **Model:** Ridge Regression (log1p target transform, v1.0.0)
 - **Evaluation Metrics:** MAE ₹266,025 | RMSE ₹976,940 | R² 0.6439
 - **Endpoints:** GET /health, POST /predict
 

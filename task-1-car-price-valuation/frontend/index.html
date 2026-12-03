@@ -1,489 +1,677 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Used Car Price Valuation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <title>Car Price Valuation - INR</title>
   <style>
     :root {
-      --bg: #f4f1ea;
-      --surface: #fffdf9;
-      --surface-alt: #ebe6dc;
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efece6;
       --ink: #17191c;
-      --muted: #555b64;
-      --border: #d5cfc3;
+      --muted: #5c626b;
+      --border: #dcd6cc;
       --accent: #b84a14;
       --accent-hover: #993b0d;
-      --error-bg: #fdf1ed;
-      --error-border: #d96b43;
-      --error-ink: #8f2d0e;
-      --ok-ink: #1b5e3a;
+      --error-bg: #fdf2f0;
+      --error-border: #e3a89d;
+      --error-ink: #8f2413;
+      --radius: 10px;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Plus Jakarta Sans", sans-serif;
       line-height: 1.5;
     }
 
-    .topbar {
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
       border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      padding: 16px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      padding-bottom: 1rem;
     }
 
-    .brand-title {
-      font-family: "Fraunces", serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
     }
 
-    .api-pill {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.78rem;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
+    header p {
+      margin: 0;
       color: var(--muted);
+      font-size: 0.95rem;
     }
 
-    .api-pill.online {
-      color: var(--ok-ink);
-      border-color: #9ec9b0;
-      background: #edf7f1;
-    }
-
-    .workspace {
-      max-width: 1080px;
-      margin: 28px auto;
-      padding: 0 24px 48px;
+    .grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 24px;
+      gap: 1.5rem;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
-      .workspace { grid-template-columns: 1fr; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
     }
 
-    .panel {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+      border-radius: var(--radius);
+      padding: 1.5rem;
     }
 
-    .panel-header {
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+    .card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.2rem;
     }
 
-    .panel-header h1, .panel-header h2 {
-      margin: 0 0 4px;
-      font-family: "Fraunces", serif;
-      font-size: 1.4rem;
-      font-weight: 600;
-    }
-
-    .panel-header p {
-      margin: 0;
+    .subtitle {
+      margin: 0 0 1.25rem;
       color: var(--muted);
       font-size: 0.9rem;
     }
 
-    .grid-2 {
+    .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 1rem;
     }
 
     @media (max-width: 560px) {
-      .grid-2 { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 0.35rem;
     }
+
+    .field-full { grid-column: 1 / -1; }
 
     label {
-      font-size: 0.82rem;
+      font-size: 0.875rem;
       font-weight: 600;
-      color: var(--ink);
     }
 
-    input, select {
+    select,
+    input[type="number"] {
       width: 100%;
-      padding: 10px 12px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #fff;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.95rem;
-      transition: border-color 140ms ease, box-shadow 140ms ease;
+      transition: border-color 0.15s ease;
     }
 
-    input:focus, select:focus {
+    select:focus,
+    input[type="number"]:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(184, 74, 20, 0.14);
+    }
+
+    .stepper-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .step-btn {
+      height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:hover { background: #e4dfd6; }
+
+    .stepper-row input[type="number"] {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .toggle-row input {
+      width: auto;
+      margin: 0;
     }
 
     .actions {
       display: flex;
-      gap: 10px;
-      margin-top: 8px;
+      gap: 0.75rem;
+      margin-top: 1.35rem;
     }
-
-    button {
-      cursor: pointer;
-      border-radius: 8px;
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.92rem;
-      padding: 11px 18px;
-      transition: background-color 140ms ease, opacity 140ms ease, transform 120ms ease;
-    }
-
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primary {
+      flex: 1;
+      padding: 0.75rem 1.15rem;
       background: var(--accent);
       color: #fff;
-      border: 1px solid var(--accent);
-      flex: 1;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
 
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
-      background: var(--surface-alt);
+      padding: 0.75rem 1rem;
+      background: var(--surface-subtle);
       color: var(--ink);
       border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
     }
 
-    /* States */
-    .state-box {
-      min-height: 240px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+    .state-box { display: none; }
+    .state-box.active { display: block; }
 
-    .empty-state {
-      color: var(--muted);
-      font-size: 0.92rem;
-      background: var(--surface-alt);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 20px;
-    }
-
-    .skeleton-bar {
-      height: 18px;
+    .badge {
+      display: inline-block;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
       border-radius: 6px;
-      background: linear-gradient(90deg, #ece7dd 25%, #f7f4ee 50%, #ece7dd 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-      margin-bottom: 12px;
-    }
-
-    .skeleton-bar.lg { height: 42px; width: 70%; }
-    .skeleton-bar.md { width: 90%; }
-    .skeleton-bar.sm { width: 55%; }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .skeleton-bar { animation: none; }
-      * { transition-duration: 0.01ms !important; }
-    }
-
-    .error-state {
-      background: var(--error-bg);
-      border: 1px solid var(--error-border);
-      color: var(--error-ink);
-      border-radius: 10px;
-      padding: 16px;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      font-variant-numeric: tabular-nums;
     }
 
     .price-readout {
-      font-family: "IBM Plex Mono", monospace;
       font-size: 2rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 6px 0 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.25rem 0 1.1rem;
       font-variant-numeric: tabular-nums;
     }
 
-    .meta-line {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-family: "IBM Plex Mono", monospace;
-      margin-bottom: 14px;
-    }
-
-    .spec-list {
+    .summary-list {
       list-style: none;
       padding: 0;
-      margin: 0 0 18px;
+      margin: 0 0 1.25rem;
       border-top: 1px solid var(--border);
     }
 
-    .spec-list li {
+    .summary-list li {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
+      padding: 0.6rem 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
-    .spec-list span:last-child {
-      font-family: "IBM Plex Mono", monospace;
-      font-weight: 500;
+    .summary-list span:first-child { color: var(--muted); }
+    .summary-list span:last-child {
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
+    }
+
+    .error-box {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-ink);
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .skeleton-line {
+      height: 16px;
+      background: linear-gradient(90deg, #ece8e1 25%, #f6f3ee 50%, #ece8e1 75%);
+      background-size: 200% 100%;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-title">Used Car Price Valuation</div>
-    <div id="api-status" class="api-pill">Checking API...</div>
-  </header>
+  <div class="container">
+    <header>
+      <h1>Used Car Price Valuation</h1>
+      <p>Select vehicle specifications to estimate resale value in INR.</p>
+    </header>
 
-  <main class="workspace">
-    <section class="panel">
-      <div class="panel-header">
-        <h1>Vehicle Specifications</h1>
-        <p>Enter car details to estimate market value in INR.</p>
-      </div>
+    <div class="grid">
+      <section class="card" aria-label="Vehicle Specifications">
+        <h2>Vehicle Specifications</h2>
+        <p class="subtitle">Choose from dataset brands, models, years, and step distance up or down.</p>
 
-      <form id="valuation-form" novalidate>
-        <div class="grid-2">
-          <div class="field">
-            <label for="brand">Brand</label>
-            <input id="brand" name="brand" type="text" value="Maruti Suzuki" required />
+        <form id="valuation-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="brand">Brand (39 in dataset)</label>
+              <select id="brand" name="brand" required></select>
+            </div>
+
+            <div class="field">
+              <label for="model">Model</label>
+              <select id="model" name="model" required></select>
+              <label class="toggle-row">
+                <input type="checkbox" id="show-all-models" />
+                Show all 330 dataset models
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="year">Manufacturing Year (1984-2024)</label>
+              <div class="stepper-row">
+                <button type="button" class="step-btn" id="year-dec" aria-label="Decrease manufacturing year">-</button>
+                <select id="year" name="year" required></select>
+                <button type="button" class="step-btn" id="year-inc" aria-label="Increase manufacturing year">+</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="km_driven">Kilometers Driven (0-980,002)</label>
+              <div class="stepper-row">
+                <button type="button" class="step-btn" id="km-dec" aria-label="Decrease kilometers driven">-</button>
+                <input
+                  type="number"
+                  id="km_driven"
+                  name="km_driven"
+                  min="0"
+                  max="980002"
+                  step="1000"
+                  value="42000"
+                  required
+                />
+                <button type="button" class="step-btn" id="km-inc" aria-label="Increase kilometers driven">+</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fuel_type">Fuel Type</label>
+              <select id="fuel_type" name="fuel_type" required>
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Hybrid/CNG">Hybrid/CNG</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="transmission">Transmission</label>
+              <select id="transmission" name="transmission" required>
+                <option value="Manual">Manual</option>
+                <option value="Automatic">Automatic</option>
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label for="owner">Owner</label>
+              <select id="owner" name="owner" required>
+                <option value="first">first</option>
+                <option value="second">second</option>
+              </select>
+            </div>
           </div>
-          <div class="field">
-            <label for="model">Model</label>
-            <input id="model" name="model" type="text" value="Swift" required />
-          </div>
-        </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="year">Manufacturing Year</label>
-            <input id="year" name="year" type="number" min="1980" max="2026" value="2019" required />
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="submit-btn">Estimate Price</button>
+            <button type="reset" class="btn-secondary" id="reset-btn">Reset</button>
           </div>
-          <div class="field">
-            <label for="km_driven">Kilometers Driven</label>
-            <input id="km_driven" name="km_driven" type="number" min="0" max="2000000" step="100" value="42000" required />
-          </div>
-        </div>
+        </form>
+      </section>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="fuel_type">Fuel Type</label>
-            <select id="fuel_type" name="fuel_type">
-              <option value="Petrol" selected>Petrol</option>
-              <option value="Diesel">Diesel</option>
-              <option value="Hybrid/CNG">Hybrid/CNG</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="transmission">Transmission</label>
-            <select id="transmission" name="transmission">
-              <option value="Manual" selected>Manual</option>
-              <option value="Automatic">Automatic</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="owner">Owner</label>
-          <select id="owner" name="owner">
-            <option value="first" selected>first</option>
-            <option value="second">second</option>
-          </select>
-        </div>
-
-        <div class="actions">
-          <button id="submit-btn" class="btn-primary" type="submit">Estimate Price</button>
-          <button id="reset-btn" class="btn-secondary" type="button">Reset</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
+      <section class="card" aria-label="Valuation Estimate">
         <h2>Valuation Estimate</h2>
-        <p>Model output and submitted vehicle summary.</p>
-      </div>
+        <p class="subtitle">Model output and submitted vehicle summary.</p>
 
-      <div id="state-container" class="state-box" aria-live="polite">
-        <div id="empty-view" class="empty-state">
-          <strong>Ready to value:</strong> Confirm or update the vehicle details on the left and click <strong>Estimate Price</strong> to fetch a prediction from <code>/predict</code>.
+        <div id="state-empty" class="state-box active">
+          <p class="subtitle">Select your car specifications and click <strong>Estimate Price</strong> to view a valuation.</p>
         </div>
-      </div>
-    </section>
-  </main>
+
+        <div id="state-loading" class="state-box" aria-live="polite">
+          <div class="skeleton-line" style="width: 45%;"></div>
+          <div class="skeleton-line" style="width: 75%; height: 28px;"></div>
+          <div class="skeleton-line" style="width: 100%;"></div>
+          <div class="skeleton-line" style="width: 90%;"></div>
+        </div>
+
+        <div id="state-error" class="state-box" role="alert">
+          <div class="error-box" id="error-message">Unable to fetch valuation. Please check your inputs and try again.</div>
+        </div>
+
+        <div id="state-result" class="state-box" aria-live="polite">
+          <div class="badge" id="result-badge">INR - Model v1.0.0</div>
+          <div class="price-readout" id="result-price">Rs. 0</div>
+
+          <ul class="summary-list">
+            <li><span>Vehicle</span><span id="sum-vehicle">-</span></li>
+            <li><span>Year</span><span id="sum-year">-</span></li>
+            <li><span>Distance</span><span id="sum-km">-</span></li>
+            <li><span>Fuel / Gear</span><span id="sum-fuel-trans">-</span></li>
+            <li><span>Owner</span><span id="sum-owner">-</span></li>
+          </ul>
+
+          <button type="button" class="btn-secondary" id="adjust-btn">Adjust Specifications</button>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <script>
-    const API_BASE = window.location.origin.startsWith("http")
-      ? window.location.origin
-      : "http://127.0.0.1:8000";
+    const BRANDS = [
+      "Ambassador", "Ashok", "Aston Martin", "Audi", "BMW", "Bajaj", "Bentley",
+      "Chevrolet", "Datsun", "Fiat", "Force", "Ford", "Honda", "Hyundai", "ICML",
+      "Isuzu", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "MG", "Mahindra",
+      "Maruti Suzuki", "Maserati", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan",
+      "Opel", "Porsche", "Renault", "Rolls-Royce", "Skoda", "Ssangyong", "Tata",
+      "Toyota", "Volkswagen", "Volvo"
+    ];
 
-    const statusPill = document.getElementById("api-status");
+    const ALL_MODELS = [
+      "1 Series", "1000", "2 Series", "2.8 Legender 4X2", "2.9 Sportback", "3 DOOR",
+      "3 Series", "3 Series GT", "3 Series Gran Limousine", "5 DOOR", "5 Series",
+      "5 Series Gt", "6 Series", "6 Series GT", "7 Series", "718", "800", "A Class",
+      "A-Class Limousine", "A-Star", "A-class Limousine", "A3", "A3 Cabriolet", "A4",
+      "A5", "A6", "A8 L", "AMG", "AMG A35", "AMG C 43", "AMG GLE Coupe", "ASTOR",
+      "Accent", "Accent Hatchback", "Accord", "Alcazar", "Alto", "Alto 800", "Alto K10",
+      "Alto-800", "Alto-K10", "Altroz", "Alturas G4", "Amaze", "Ambassador", "Ameo",
+      "Aspire", "Aura", "Avventura", "B Class", "BRV", "Baleno", "Baleno-RS", "Beat",
+      "Beetle", "Bolero", "Bolero Neo", "Bolero Neo Plus", "Bolero Power Plus", "Bolt",
+      "Boxster", "Brezza", "Brio", "C Class", "C-Class", "CERATO", "CLA", "CLS-Class",
+      "CR-V", "CRV", "Camry", "Captiva", "Captur", "Carens", "Carnival", "Cayenne",
+      "Cayenne Coupe", "Cayman", "Cedia", "Celerio", "Celerio X", "Celerio-X", "Ciaz",
+      "City", "City Hybrid eHEV", "City ZX", "Civic", "Compass", "Cooper", "Cooper 3 DOOR",
+      "Cooper 5 DOOR", "Cooper Clubman", "Cooper Convertible", "Cooper Countryman",
+      "Cooper S", "Corolla", "Corolla Altis", "Corsa", "Countryman", "Creta",
+      "Creta Facelift", "CrossPolo", "Cruze", "Curvv", "D-Max V-Cross", "Defender",
+      "Discovery", "Discovery Sport", "Duster", "Dzire", "E-20", "E-Class", "EON",
+      "ES", "Ecosport", "Eeco", "Elantra", "Elevate", "Elite i20", "Endeavour",
+      "Enjoy", "Eon", "Ertiga", "Esteem", "Estilo", "Estima", "Etios", "Etios Cross",
+      "Etios Liva", "Exter", "F-Pace", "Fabia", "Fiesta", "Fiesta Classic", "Figo",
+      "Figo Aspire", "Fluence", "Fluidic Verna", "Flying Spur", "Fortuner",
+      "Free Style", "Freelander 2", "Fronx", "G", "G Class", "G-Class", "GL-Class",
+      "GLA", "GLA Class", "GLC", "GLC Class", "GLC Coupe", "GLE", "GLE COUPE",
+      "GLE Class", "GLS", "GO", "GO Plus", "GTI", "Getz", "Getz Prime", "Glanza",
+      "Gloster", "Gran Turismo", "Grand Punto", "Grand Vitara", "Grand i10",
+      "Grand i10 Nios", "Grand i10 Prime", "Gypsy", "H5x", "Harrier", "Hector",
+      "Hector Plus", "Hexa", "Hi-Lande Isuzu Hi-Lander", "Ignis", "Ikon", "Indica",
+      "Indica Ev2", "Indica V2", "Indica Vista", "Indigo Cs", "Indigo Ecs",
+      "Indigo Marina", "Innova", "Innova Crysta", "Innova Hycross", "Invicto", "Jazz",
+      "Jeep", "Jetta", "Jimny", "KUV 100", "KUV100 NXT", "KWID", "Kicks", "Kiger",
+      "Kodiaq", "Kushaq", "LS", "LX", "Lancer", "Land Cruiser", "Land Cruiser Prado",
+      "Laura", "Leyland Stile", "Linea", "Lodgy", "M-Class", "M340i", "MAX",
+      "MICRA PRIMO", "MUX", "Macan", "Magnite", "Manza", "Marazzo", "Marshal",
+      "Meridian", "Micra", "Micra Active", "Mobilio", "Motors FM Force One Test",
+      "Motors FM Gurkha", "Motors FM Trax Cruiser", "Mustang", "NX", "Nano",
+      "Nano Genx", "New Accord", "New Duster", "New Elantra", "New Santro", "New i20",
+      "New-gen Swift", "Nexon", "Nuvosport", "Octavia", "Omni", "Optra", "Optra Magnum",
+      "OptraSRV", "Others", "Outlander", "PATROL", "Pajero Sport", "Panamera", "Passat",
+      "Phantom Drop HeadCoupe", "Phantom Series II", "Polo", "Polo GTI", "Pulse",
+      "Punch", "Punto", "Punto EVO", "Punto Pure", "Q3", "Q5", "Q7", "Quanto",
+      "RE60", "RX", "Range Rover", "Range Rover Evoque", "Range Rover Sport",
+      "Range Rover Velar", "Rapid", "Redi Go", "RediGO", "Renault Logan", "Rexton",
+      "Rhino Rx", "Ritz", "S 80", "S-Class", "S-Cross", "S-Cross1", "S-Presso", "S60",
+      "S60 Cross Country", "S80", "S90", "SL-Class", "SLK-Class", "SX4", "Safari",
+      "Safari Storme", "Sail", "Sail U-VA", "Santa Fe", "Santro", "Santro Xing",
+      "Scala", "Scorpio", "Scorpio Classic", "Scorpio N", "Scorpio-N", "Seltos",
+      "Slavia", "Sonata", "Sonata Embera", "Sonet", "Spark", "Ssangyong Rexton",
+      "Ssangyong-Rexton", "Stingray", "Sumo", "Sumo Gold", "Sumo Grande MK II",
+      "Sumo Victa", "Sunny", "Superb", "Swift", "Swift Dzire", "Swift-Dzire",
+      "Swift-Dzire-Tour", "Sx4", "TUV", "TUV 300", "TUV 300-plus", "Taigun", "Tavera",
+      "Teana", "Terrano", "Thar", "Tiago", "Tiago Nrg", "Tigor", "Tiguan",
+      "Tiguan All Space", "Trailblazer", "Triber", "Tucson", "Urban Cross",
+      "Urban Cruiser", "Urban Cruiser Hyryder", "Urvan", "V-Class", "V40 Cross Country",
+      "VELLFIRE", "Vanquish", "Vento", "VentoTest", "Venture", "Venue", "Venue N Line",
+      "Verito", "Verna", "Virtus", "Vista Tech", "Vitara Brezza", "Vitara-Brezza",
+      "WR-V", "WRV", "Wagon R", "Wagon R 1.0", "Wagon-R", "Wagon-R-1-0",
+      "Wagon-R-Stingray", "Wrangler", "X1", "X3", "X4", "X5", "X5 M", "X6", "X7",
+      "XC 90", "XC40", "XC60", "XC90", "XE", "XF", "XJ", "XL6", "XUV 300", "XUV300",
+      "XUV500", "XUV700", "Xcent", "Xcent Prime", "Xenon XT", "Xylo", "Yaris", "Z4",
+      "Zen Estilo", "Zen-Estilo", "Zest", "i10", "i20", "i20 Active", "i20 N Line",
+      "maruti-suzuki-brezza", "maruti-suzuki-dzire", "tata-punch"
+    ];
+
+    const BRAND_MODEL_HINTS = {
+      "Maruti Suzuki": ["800", "A-Star", "Alto", "Alto 800", "Alto K10", "Alto-800", "Alto-K10", "Baleno", "Baleno-RS", "Brezza", "Celerio", "Celerio X", "Celerio-X", "Ciaz", "Dzire", "Eeco", "Ertiga", "Esteem", "Estilo", "Fronx", "Grand Vitara", "Gypsy", "Ignis", "Invicto", "Jimny", "Omni", "Ritz", "S-Cross", "S-Cross1", "S-Presso", "SX4", "Stingray", "Swift", "Swift Dzire", "Swift-Dzire", "Swift-Dzire-Tour", "Sx4", "Vitara Brezza", "Vitara-Brezza", "Wagon R", "Wagon R 1.0", "Wagon-R", "Wagon-R-1-0", "Wagon-R-Stingray", "XL6", "Zen Estilo", "Zen-Estilo", "maruti-suzuki-brezza", "maruti-suzuki-dzire"],
+      "Hyundai": ["Accent", "Accent Hatchback", "Alcazar", "Aura", "Creta", "Creta Facelift", "EON", "Elantra", "Eon", "Exter", "Getz", "Getz Prime", "Grand i10", "Grand i10 Nios", "Grand i10 Prime", "New Elantra", "New Santro", "New i20", "Santa Fe", "Santro", "Santro Xing", "Sonata", "Sonata Embera", "Tucson", "Venue", "Venue N Line", "Verna", "Xcent", "Xcent Prime", "i10", "i20", "i20 Active", "i20 N Line"],
+      "Tata": ["Altroz", "Bolt", "Curvv", "Harrier", "Hexa", "Indica", "Indica Ev2", "Indica V2", "Indica Vista", "Indigo Cs", "Indigo Ecs", "Indigo Marina", "Nano", "Nano Genx", "Nexon", "Punch", "Safari", "Safari Storme", "Sumo", "Sumo Gold", "Sumo Grande MK II", "Sumo Victa", "Tiago", "Tiago Nrg", "Tigor", "Venture", "Vista Tech", "Xenon XT", "Zest", "tata-punch"],
+      "Mahindra": ["Alturas G4", "Bolero", "Bolero Neo", "Bolero Neo Plus", "Bolero Power Plus", "KUV 100", "KUV100 NXT", "Marazzo", "Marshal", "Nuvosport", "Quanto", "Scorpio", "Scorpio Classic", "Scorpio N", "Scorpio-N", "TUV", "TUV 300", "TUV 300-plus", "Thar", "Verito", "XUV 300", "XUV300", "XUV500", "XUV700", "Xylo"],
+      "Honda": ["Accord", "Amaze", "BRV", "Brio", "CR-V", "CRV", "City", "City Hybrid eHEV", "City ZX", "Civic", "Elevate", "Jazz", "Mobilio", "New Accord", "WR-V", "WRV"],
+      "Toyota": ["2.8 Legender 4X2", "Camry", "Corolla", "Corolla Altis", "Estima", "Etios", "Etios Cross", "Etios Liva", "Fortuner", "Glanza", "Innova", "Innova Crysta", "Innova Hycross", "Invicto", "Land Cruiser", "Land Cruiser Prado", "Urban Cruiser", "Urban Cruiser Hyryder", "VELLFIRE", "Yaris"],
+      "Volkswagen": ["Ameo", "Beetle", "CrossPolo", "GTI", "Jetta", "Passat", "Polo", "Polo GTI", "Taigun", "Tiguan", "Tiguan All Space", "Vento", "VentoTest", "Virtus"],
+      "Skoda": ["Fabia", "Kodiaq", "Kushaq", "Laura", "Octavia", "Rapid", "Slavia", "Superb"],
+      "Kia": ["Carens", "Carnival", "Seltos", "Sonet"],
+      "MG": ["ASTOR", "Gloster", "Hector", "Hector Plus"],
+      "Renault": ["Captur", "Duster", "KWID", "Kiger", "Lodgy", "New Duster", "Pulse", "Redi Go", "RediGO", "Renault Logan", "Scala", "Triber"],
+      "Ford": ["Aspire", "Ecosport", "Endeavour", "Fiesta", "Fiesta Classic", "Figo", "Figo Aspire", "Free Style", "Ikon", "Mustang"],
+      "Nissan": ["Kicks", "MICRA PRIMO", "Magnite", "Micra", "Micra Active", "PATROL", "Sunny", "Teana", "Terrano", "Urvan"],
+      "Jeep": ["Compass", "Jeep", "Meridian", "Wrangler"],
+      "BMW": ["1 Series", "2 Series", "3 Series", "3 Series GT", "3 Series Gran Limousine", "5 Series", "5 Series Gt", "6 Series", "6 Series GT", "7 Series", "Gran Turismo", "M340i", "X1", "X3", "X4", "X5", "X5 M", "X6", "X7", "Z4"],
+      "Mercedes-Benz": ["A Class", "A-Class Limousine", "A-class Limousine", "AMG", "AMG A35", "AMG C 43", "AMG GLE Coupe", "B Class", "C Class", "C-Class", "CLA", "CLS-Class", "E-Class", "G", "G Class", "G-Class", "GL-Class", "GLA", "GLA Class", "GLC", "GLC Class", "GLC Coupe", "GLE", "GLE COUPE", "GLE Class", "GLS", "M-Class", "S-Class", "SL-Class", "SLK-Class", "V-Class"],
+      "Audi": ["2.9 Sportback", "A3", "A3 Cabriolet", "A4", "A5", "A6", "A8 L", "Q3", "Q5", "Q7"]
+    };
+
+    const MIN_YEAR = 1984;
+    const MAX_YEAR = 2024;
+    const MIN_KM = 0;
+    const MAX_KM = 980002;
+
+    const brandSelect = document.getElementById("brand");
+    const modelSelect = document.getElementById("model");
+    const yearSelect = document.getElementById("year");
+    const showAllModelsCheckbox = document.getElementById("show-all-models");
+    const yearDecBtn = document.getElementById("year-dec");
+    const yearIncBtn = document.getElementById("year-inc");
+    const kmInput = document.getElementById("km_driven");
+    const kmDecBtn = document.getElementById("km-dec");
+    const kmIncBtn = document.getElementById("km-inc");
     const form = document.getElementById("valuation-form");
     const submitBtn = document.getElementById("submit-btn");
     const resetBtn = document.getElementById("reset-btn");
-    const stateContainer = document.getElementById("state-container");
+    const adjustBtn = document.getElementById("adjust-btn");
 
-    async function checkHealth() {
-      try {
-        const res = await fetch(`${API_BASE}/health`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        statusPill.textContent = data.model_loaded
-          ? `API Online · ${data.model_name} (v${data.model_version})`
-          : "API Degraded · Model not loaded";
-        statusPill.classList.toggle("online", Boolean(data.model_loaded));
-      } catch {
-        statusPill.textContent = "API Offline · Start uvicorn";
-        statusPill.classList.remove("online");
+    const states = {
+      empty: document.getElementById("state-empty"),
+      loading: document.getElementById("state-loading"),
+      error: document.getElementById("state-error"),
+      result: document.getElementById("state-result"),
+    };
+
+    function setState(activeKey) {
+      Object.entries(states).forEach(([key, el]) => {
+        el.classList.toggle("active", key === activeKey);
+      });
+    }
+
+    function populateBrands() {
+      brandSelect.innerHTML = "";
+      BRANDS.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        brandSelect.appendChild(opt);
+      });
+      brandSelect.value = "Maruti Suzuki";
+    }
+
+    function populateModels(preferredModel) {
+      const selectedBrand = brandSelect.value;
+      const hints = BRAND_MODEL_HINTS[selectedBrand];
+      let options = ALL_MODELS;
+
+      if (!showAllModelsCheckbox.checked && hints && hints.length > 0) {
+        const filtered = ALL_MODELS.filter((m) => hints.includes(m));
+        if (filtered.length > 0) {
+          options = filtered;
+        }
+      }
+
+      modelSelect.innerHTML = "";
+      options.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        modelSelect.appendChild(opt);
+      });
+
+      if (preferredModel && options.includes(preferredModel)) {
+        modelSelect.value = preferredModel;
+      } else if (options.length > 0) {
+        modelSelect.selectedIndex = 0;
       }
     }
 
-    function renderEmpty() {
-      stateContainer.innerHTML = `
-        <div class="empty-state">
-          <strong>Ready to value:</strong> Enter vehicle specs and click <strong>Estimate Price</strong> to view the predicted market valuation.
-        </div>
-      `;
+    function populateYears(defaultYear) {
+      yearSelect.innerHTML = "";
+      for (let y = MAX_YEAR; y >= MIN_YEAR; y--) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.value = String(defaultYear || 2018);
     }
 
-    function renderLoading() {
-      stateContainer.innerHTML = `
-        <div aria-label="Loading valuation">
-          <div class="skeleton-bar lg"></div>
-          <div class="skeleton-bar sm"></div>
-          <div class="skeleton-bar md"></div>
-          <div class="skeleton-bar md"></div>
-        </div>
-      `;
+    function adjustYear(delta) {
+      const current = Number(yearSelect.value) || MAX_YEAR;
+      const next = Math.min(MAX_YEAR, Math.max(MIN_YEAR, current + delta));
+      yearSelect.value = String(next);
     }
 
-    function renderError(message) {
-      stateContainer.innerHTML = `
-        <div class="error-state" role="alert">
-          <strong>Could not generate valuation:</strong> ${message}
-        </div>
-      `;
+    function adjustKm(delta) {
+      const current = Number(kmInput.value) || MIN_KM;
+      const next = Math.min(MAX_KM, Math.max(MIN_KM, current + delta));
+      kmInput.value = String(next);
     }
 
-    function formatINR(value) {
-      return new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 0,
-      }).format(value);
-    }
+    yearDecBtn.addEventListener("click", () => adjustYear(-1));
+    yearIncBtn.addEventListener("click", () => adjustYear(1));
+    kmDecBtn.addEventListener("click", () => adjustKm(-1000));
+    kmIncBtn.addEventListener("click", () => adjustKm(1000));
 
-    function renderResult(payload, result) {
-      stateContainer.innerHTML = `
-        <div>
-          <div class="meta-line">${result.currency_unit} · Model v${result.model_version}</div>
-          <div class="price-readout">${formatINR(result.predicted_price)}</div>
-          <ul class="spec-list">
-            <li><span>Vehicle</span><span>${payload.brand} ${payload.model}</span></li>
-            <li><span>Year</span><span>${payload.year}</span></li>
-            <li><span>Distance</span><span>${Number(payload.km_driven).toLocaleString("en-IN")} km</span></li>
-            <li><span>Fuel / Gear</span><span>${payload.fuel_type} · ${payload.transmission}</span></li>
-            <li><span>Owner</span><span>${payload.owner}</span></li>
-          </ul>
-          <button id="adjust-btn" class="btn-secondary" type="button">Adjust Specifications</button>
-        </div>
-      `;
-      document.getElementById("adjust-btn").addEventListener("click", () => {
-        document.getElementById("brand").focus();
-      });
-    }
+    brandSelect.addEventListener("change", () => populateModels(""));
+    showAllModelsCheckbox.addEventListener("change", () => populateModels(modelSelect.value));
+
+    resetBtn.addEventListener("click", () => {
+      setTimeout(() => {
+        populateBrands();
+        showAllModelsCheckbox.checked = false;
+        populateModels("Swift");
+        populateYears(2018);
+        kmInput.value = "42000";
+        document.getElementById("fuel_type").value = "Petrol";
+        document.getElementById("transmission").value = "Manual";
+        document.getElementById("owner").value = "first";
+        setState("empty");
+      }, 0);
+    });
+
+    adjustBtn.addEventListener("click", () => {
+      setState("empty");
+      brandSelect.focus();
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
       const payload = {
-        brand: document.getElementById("brand").value.trim(),
-        model: document.getElementById("model").value.trim(),
-        year: Number(document.getElementById("year").value),
-        km_driven: Number(document.getElementById("km_driven").value),
+        brand: brandSelect.value,
+        model: modelSelect.value,
+        year: Number(yearSelect.value),
+        km_driven: Number(kmInput.value),
         fuel_type: document.getElementById("fuel_type").value,
         transmission: document.getElementById("transmission").value,
         owner: document.getElementById("owner").value,
       };
 
-      if (!payload.brand || !payload.model || Number.isNaN(payload.year) || Number.isNaN(payload.km_driven) || payload.km_driven < 0) {
-        renderError("Please enter a valid brand, model, year (1980–2026), and non-negative kilometers driven.");
+      if (Number.isNaN(payload.km_driven) || payload.km_driven < MIN_KM || payload.km_driven > MAX_KM) {
+        document.getElementById("error-message").textContent = "Kilometers driven must be between 0 and 980,002.";
+        setState("error");
         return;
       }
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Estimating...";
-      renderLoading();
+      setState("loading");
 
       try {
-        const res = await fetch(`${API_BASE}/predict`, {
+        const res = await fetch("/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+
         const data = await res.json();
         if (!res.ok) {
-          const detail = Array.isArray(data.detail)
-            ? data.detail.map((d) => d.msg).join("; ")
-            : (data.detail || `Request failed (${res.status})`);
-          renderError(detail);
-          return;
+          throw new Error(data.detail || ("Request failed with status " + res.status));
         }
-        renderResult(payload, data);
-      } catch {
-        renderError("Unable to reach the backend API. Make sure FastAPI is running on http://127.0.0.1:8000.");
+
+        const currency = data.currency_unit || "INR";
+        const version = data.model_version || "1.0.0";
+        const formattedPrice = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: currency,
+          maximumFractionDigits: 0,
+        }).format(data.predicted_price);
+
+        document.getElementById("result-badge").textContent = currency + " - Model v" + version;
+        document.getElementById("result-price").textContent = formattedPrice;
+        document.getElementById("sum-vehicle").textContent = payload.brand + " " + payload.model;
+        document.getElementById("sum-year").textContent = String(payload.year);
+        document.getElementById("sum-km").textContent = payload.km_driven.toLocaleString("en-IN") + " km";
+        document.getElementById("sum-fuel-trans").textContent = payload.fuel_type + " - " + payload.transmission;
+        document.getElementById("sum-owner").textContent = payload.owner;
+
+        setState("result");
+      } catch (err) {
+        document.getElementById("error-message").textContent = err.message || "Could not reach valuation endpoint.";
+        setState("error");
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Estimate Price";
       }
     });
 
-    resetBtn.addEventListener("click", () => {
-      form.reset();
-      renderEmpty();
-    });
-
-    checkHealth();
+    populateBrands();
+    populateModels("Swift");
+    populateYears(2018);
   </script>
 </body>
 </html>
