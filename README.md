@@ -13,3 +13,7 @@ cd task-1-car-price-valuation
 python -m pip install -r requirements.txt
 python -m pytest -v
 python -m uvicorn backend.main:app --reload
+
+## Deployment Notes
+- Keep Python and Node dependencies isolated (`requirements.txt` vs. `frontend/package.json`).
+- Configure `ALLOWED_ORIGINS` for your deployed frontend origin.
