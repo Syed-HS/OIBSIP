@@ -35,3 +35,8 @@ def test_predict_rejects_empty_and_whitespace():
     for blank_msg in ["", "   ", "\n\t  "]:
         res = client.post("/predict", json={"message": blank_msg})
         assert res.status_code in {400, 422}
+
+def test_has_loaded_model_returns_bool():
+    from api.main import service
+    from src.predictor import has_loaded_model
+    assert isinstance(has_loaded_model(service), bool)
