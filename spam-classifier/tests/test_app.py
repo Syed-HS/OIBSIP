@@ -40,3 +40,7 @@ def test_has_loaded_model_returns_bool():
     from api.main import service
     from src.predictor import has_loaded_model
     assert isinstance(has_loaded_model(service), bool)
+
+def test_format_percentage():
+    from src.predictor import format_percentage
+    assert format_percentage(0.875) == "87.50%"
