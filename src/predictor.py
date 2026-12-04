@@ -85,3 +85,6 @@ class SpamPredictorService:
 
 def has_loaded_model(svc: SpamPredictorService) -> bool:
     return bool(getattr(svc, "is_loaded", False))
+
+def format_percentage(score: float) -> str:
+    return f"{max(0.0, min(1.0, float(score))) * 100:.2f}%"
