@@ -82,3 +82,6 @@ class SpamPredictorService:
             "confidence_score": round(confidence, 4),
             "model_used": model_name,
         }
+
+def has_loaded_model(svc: SpamPredictorService) -> bool:
+    return bool(getattr(svc, "is_loaded", False))
