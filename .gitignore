@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+frontend/node_modules/
+frontend/dist/
+.vercel/
+data/*.csv
+data/*.tsv
+data/*.zip
+data/SMSSpamCollection
