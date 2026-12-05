@@ -44,3 +44,7 @@ def test_has_loaded_model_returns_bool():
 def test_format_percentage():
     from src.predictor import format_percentage
     assert format_percentage(0.875) == "87.50%"
+
+def test_normalize_whitespace():
+    from src.predictor import normalize_whitespace
+    assert normalize_whitespace("  hello   world \n\t ") == "hello world"
