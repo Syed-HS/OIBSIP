@@ -48,3 +48,9 @@ def test_format_percentage():
 def test_normalize_whitespace():
     from src.predictor import normalize_whitespace
     assert normalize_whitespace("  hello   world \n\t ") == "hello world"
+
+def test_list_available_models():
+    from api.main import service
+    from src.predictor import list_available_models
+    models = list_available_models(service)
+    assert isinstance(models, list)
