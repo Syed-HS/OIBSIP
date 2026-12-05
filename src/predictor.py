@@ -88,3 +88,6 @@ def has_loaded_model(svc: SpamPredictorService) -> bool:
 
 def format_percentage(score: float) -> str:
     return f"{max(0.0, min(1.0, float(score))) * 100:.2f}%"
+
+def normalize_whitespace(text: str) -> str:
+    return " ".join(str(text).split())
