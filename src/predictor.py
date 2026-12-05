@@ -91,3 +91,6 @@ def format_percentage(score: float) -> str:
 
 def normalize_whitespace(text: str) -> str:
     return " ".join(str(text).split())
+
+def list_available_models(svc: SpamPredictorService) -> list[str]:
+    return list(getattr(svc, "models", {}).keys())
