@@ -1,4 +1,4 @@
-﻿# OIBSIP — Oasis Infobyte Internship Projects
+# OIBSIP — Oasis Infobyte Internship Projects
 
 ## Task 1: Car Price Valuation API & Web App
 - **Live Demo:** https://oibsip-car-price-valuation.onrender.com
@@ -17,3 +17,5 @@ python -m uvicorn backend.main:app --reload
 ## Deployment Notes
 - Keep Python and Node dependencies isolated (`requirements.txt` vs. `frontend/package.json`).
 - Configure `ALLOWED_ORIGINS` for your deployed frontend origin.
+
+- **Spam Classifier Live URL:** https://oibsip-spam-classifier.vercel.app
