@@ -1,0 +1,11 @@
+﻿{
+  "name": "spam-classifier-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "serve": "npx --yes serve . -l 5173"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5"
+  }
+}
