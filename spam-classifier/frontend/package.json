@@ -1,7 +1,8 @@
-﻿{
+{
   "name": "spam-classifier-frontend",
   "version": "1.0.0",
   "private": true,
+  "description": "Inbox-inspection UI for the Spam vs. Ham Classifier FastAPI backend",
   "scripts": {
     "serve": "npx --yes serve . -l 5173"
   },

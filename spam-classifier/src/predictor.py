@@ -5,29 +5,51 @@ import nltk
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 
+_FALLBACK_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from",
+    "has", "he", "in", "is", "it", "its", "of", "on", "or", "that",
+    "the", "to", "was", "were", "will", "with", "you", "your",
+}
 
-def _ensure_nltk() -> None:
+
+def _load_nlp_tools() -> tuple[set[str], WordNetLemmatizer | None]:
     for pkg in ("stopwords", "wordnet", "omw-1.4"):
         try:
             nltk.data.find(f"corpora/{pkg}")
         except LookupError:
-            nltk.download(pkg, quiet=True)
+            try:
+                nltk.download(pkg, quiet=True)
+            except Exception:
+                pass
+    try:
+        sw = set(stopwords.words("english"))
+    except Exception:
+        sw = set(_FALLBACK_STOPWORDS)
+    try:
+        lem = WordNetLemmatizer()
+        _ = lem.lemmatize("running")
+    except Exception:
+        lem = None
+    return sw, lem
 
 
-_ensure_nltk()
-_STOP_WORDS = set(stopwords.words("english"))
-_LEMMATIZER = WordNetLemmatizer()
+_STOP_WORDS, _LEMMATIZER = _load_nlp_tools()
 
 
 def preprocess_text(text: str) -> str:
     cleaned = str(text).lower()
     cleaned = re.sub(r"http\S+|www\.\S+", " ", cleaned)
     cleaned = re.sub(r"[^a-z\s]", " ", cleaned)
-    tokens = [
-        _LEMMATIZER.lemmatize(tok)
-        for tok in cleaned.split()
-        if tok not in _STOP_WORDS and len(tok) > 1
-    ]
+    tokens = []
+    for tok in cleaned.split():
+        if tok in _STOP_WORDS or len(tok) <= 1:
+            continue
+        if _LEMMATIZER is not None:
+            try:
+                tok = _LEMMATIZER.lemmatize(tok)
+            except Exception:
+                pass
+        tokens.append(tok)
     return " ".join(tokens)
 
 
@@ -35,10 +57,23 @@ def format_percentage(score: float) -> str:
     return f"{max(0.0, min(1.0, float(score))) * 100:.2f}%"
 
 
+def _resolve_artifact_path(explicit: Path | None = None) -> Path:
+    if explicit is not None:
+        return Path(explicit)
+    here = Path(__file__).resolve().parent.parent  # .../spam-classifier
+    candidates = [
+        here / "artifacts" / "spam_pipeline.joblib",
+        here.parent / "artifacts" / "spam_pipeline.joblib",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return candidates[0]
+
+
 class SpamPredictorService:
     def __init__(self, artifact_path: Path | None = None) -> None:
-        root = Path(__file__).resolve().parent.parent
-        self.artifact_path = artifact_path or (root / "artifacts" / "spam_pipeline.joblib")
+        self.artifact_path = _resolve_artifact_path(artifact_path)
         self.vectorizer = None
         self.models: dict = {}
         self.default_model: str = "LogisticRegression"
@@ -46,6 +81,7 @@ class SpamPredictorService:
         self.load_artifact()
 
     def load_artifact(self) -> None:
+        self.artifact_path = _resolve_artifact_path(self.artifact_path)
         if not self.artifact_path.exists():
             self.is_loaded = False
             return

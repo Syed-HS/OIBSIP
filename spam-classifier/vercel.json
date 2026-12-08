@@ -1,8 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/health", "destination": "/api/main.py" },
-    { "source": "/predict", "destination": "/api/main.py" },
-    { "source": "/api/(.*)", "destination": "/api/main.py" },
-    { "source": "/(.*)", "destination": "/frontend/index.html" }
-  ]
-}

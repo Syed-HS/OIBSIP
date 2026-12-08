@@ -1,7 +1,20 @@
-﻿const API_BASE = window.API_BASE_URL || "http://127.0.0.1:8000";
+﻿function resolveApiBase() {
+  if (typeof window.API_BASE_URL === "string" && window.API_BASE_URL.trim()) {
+    return window.API_BASE_URL.trim().replace(/\/+$/, "");
+  }
+  const host = window.location.hostname;
+  const port = window.location.port;
+  if ((host === "127.0.0.1" || host === "localhost") && port !== "8085" && port !== "8000") {
+    return "http://127.0.0.1:8085";
+  }
+  return "";
+}
+
+const API_BASE = resolveApiBase();
 
 const form = document.getElementById("predict-form");
 const inputEl = document.getElementById("message-input");
+const modelEl = document.getElementById("model-select");
 const submitBtn = document.getElementById("submit-btn");
 const clearBtn = document.getElementById("clear-btn");
 
@@ -32,25 +45,45 @@ function showError(title, message) {
   showOnly(errorBox);
 }
 
+function animateResultReveal() {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced || !window.gsap) return;
+  window.gsap.fromTo(
+    resultBox,
+    { opacity: 0, y: 8 },
+    { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }
+  );
+}
+
 document.querySelectorAll(".chip[data-sample]").forEach((chip) => {
   chip.addEventListener("click", () => {
     inputEl.value = chip.getAttribute("data-sample") || "";
+    const el = document.getElementById("char-count");
+    if (el) el.textContent = `${inputEl.value.length} characters`;
     inputEl.focus();
   });
 });
 
 clearBtn.addEventListener("click", () => {
   inputEl.value = "";
+  const el = document.getElementById("char-count");
+  if (el) el.textContent = "0 characters";
   resultBox.classList.remove("result-spam", "result-ham");
   showOnly(emptyBox);
   inputEl.focus();
+});
+
+inputEl.addEventListener("input", () => {
+  const el = document.getElementById("char-count");
+  if (el) el.textContent = `${inputEl.value.length} characters`;
 });
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (isSubmitting) return;
 
-  if (!inputEl.value.trim()) {
+  const trimmed = inputEl.value.trim();
+  if (!trimmed) {
     showError("Blank message", "Please enter or select a non-empty message before classifying.");
     inputEl.focus();
     return;
@@ -60,30 +93,49 @@ form.addEventListener("submit", async (event) => {
   submitBtn.disabled = true;
   showOnly(loadingBox);
 
+  const payload = { message: inputEl.value };
+  if (modelEl.value) {
+    payload.optional_model = modelEl.value;
+  }
+
   try {
     const response = await fetch(`${API_BASE}/predict`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: inputEl.value }),
+      body: JSON.stringify(payload),
     });
+
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      showError(`Request failed (${response.status})`, data.detail || "Unable to classify message.");
+      const detail =
+        typeof data.detail === "string"
+          ? data.detail
+          : "Unable to classify message. Check that the API server and model artifact are running.";
+      showError(`Request failed (${response.status})`, detail);
       return;
     }
 
     const isSpam = Boolean(data.is_spam);
+    const verdict = (data.prediction || (isSpam ? "spam" : "ham")).toUpperCase();
+    const spamProb = Number(data.spam_probability ?? 0);
+    const confScore = Number(data.confidence_score ?? 0);
+
     resultBox.classList.remove("result-spam", "result-ham");
     resultBox.classList.add(isSpam ? "result-spam" : "result-ham");
 
-    verdictBadge.textContent = (data.prediction || (isSpam ? "spam" : "ham")).toUpperCase();
+    verdictBadge.textContent = verdict;
     modelUsedText.textContent = `Model: ${data.model_used || "default"}`;
-    spamProbVal.textContent = `${(Number(data.spam_probability ?? 0) * 100).toFixed(2)}%`;
-    confidenceVal.textContent = `${(Number(data.confidence_score ?? 0) * 100).toFixed(2)}%`;
+    spamProbVal.textContent = `${(spamProb * 100).toFixed(2)}%`;
+    confidenceVal.textContent = `${(confScore * 100).toFixed(2)}%`;
     isSpamVal.textContent = isSpam ? "Yes" : "No";
+
     showOnly(resultBox);
-  } catch {
-    showError("Connection error", "Could not reach the classification API.");
+    animateResultReveal();
+  } catch (err) {
+    showError(
+      "Connection error",
+      `Could not reach ${API_BASE}/predict. Ensure the API server is running and CORS allows this origin.`
+    );
   } finally {
     isSubmitting = false;
     submitBtn.disabled = false;

@@ -19,3 +19,10 @@ python -m uvicorn backend.main:app --reload
 - Configure `ALLOWED_ORIGINS` for your deployed frontend origin.
 
 - **Spam Classifier Live URL:** https://oibsip-spam-classifier.vercel.app
+
+## Render Deployment
+
+- **Platform:** Render Web Service (`render.yaml` / Render Dashboard)
+- **CORS:** Configured via `ALLOWED_ORIGINS` (`*` or explicit frontend origins)[cite: 3, 4, 5]
+- **Health Check:** `GET /health` returns `{"status": "ok", "model_loaded": true}`
+- **Prediction Endpoint:** `POST /predict` accepts `{"message": "...", "optional_model": "..."}` and returns `prediction`, `is_spam`, `spam_probability`, `confidence_score`, and `model_used`[cite: 5]
