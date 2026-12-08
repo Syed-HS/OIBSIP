@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿function resolveApiBase() {
   if (typeof window.API_BASE_URL === "string" && window.API_BASE_URL.trim()) {
     return window.API_BASE_URL.trim().replace(/\/+$/, "");
@@ -11,12 +12,16 @@
 }
 
 const API_BASE = resolveApiBase();
+=======
+const API_BASE = window.API_BASE_URL || "http://127.0.0.1:8085";
+>>>>>>> d8e841c (chore: clean up temporary logs and finalize spam classifier changes)
 
 const form = document.getElementById("predict-form");
 const inputEl = document.getElementById("message-input");
 const modelEl = document.getElementById("model-select");
 const submitBtn = document.getElementById("submit-btn");
 const clearBtn = document.getElementById("clear-btn");
+const charCountEl = document.getElementById("char-count");
 
 const emptyBox = document.getElementById("empty-state");
 const loadingBox = document.getElementById("loading-state");
@@ -33,9 +38,15 @@ const isSpamVal = document.getElementById("is-spam-val");
 
 let isSubmitting = false;
 
+function updateCharCount() {
+  if (charCountEl && inputEl) {
+    charCountEl.textContent = `${inputEl.value.length} characters`;
+  }
+}
+
 function showOnly(targetBox) {
   [emptyBox, loadingBox, errorBox, resultBox].forEach((box) => {
-    box.classList.toggle("visible", box === targetBox);
+    if (box) box.classList.toggle("visible", box === targetBox);
   });
 }
 
@@ -47,23 +58,36 @@ function showError(title, message) {
 
 function animateResultReveal() {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+<<<<<<< HEAD
   if (prefersReduced || !window.gsap) return;
   window.gsap.fromTo(
     resultBox,
     { opacity: 0, y: 8 },
     { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }
+=======
+  if (prefersReduced || !window.gsap || !resultBox) return;
+  window.gsap.fromTo(
+    resultBox,
+    { opacity: 0, y: 8 },
+    { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }
+>>>>>>> d8e841c (chore: clean up temporary logs and finalize spam classifier changes)
   );
 }
 
 document.querySelectorAll(".chip[data-sample]").forEach((chip) => {
   chip.addEventListener("click", () => {
     inputEl.value = chip.getAttribute("data-sample") || "";
+<<<<<<< HEAD
     const el = document.getElementById("char-count");
     if (el) el.textContent = `${inputEl.value.length} characters`;
+=======
+    updateCharCount();
+>>>>>>> d8e841c (chore: clean up temporary logs and finalize spam classifier changes)
     inputEl.focus();
   });
 });
 
+<<<<<<< HEAD
 clearBtn.addEventListener("click", () => {
   inputEl.value = "";
   const el = document.getElementById("char-count");
@@ -72,6 +96,21 @@ clearBtn.addEventListener("click", () => {
   showOnly(emptyBox);
   inputEl.focus();
 });
+=======
+if (clearBtn) {
+  clearBtn.addEventListener("click", () => {
+    inputEl.value = "";
+    updateCharCount();
+    resultBox.classList.remove("result-spam", "result-ham");
+    showOnly(emptyBox);
+    inputEl.focus();
+  });
+}
+
+if (inputEl) {
+  inputEl.addEventListener("input", updateCharCount);
+}
+>>>>>>> d8e841c (chore: clean up temporary logs and finalize spam classifier changes)
 
 inputEl.addEventListener("input", () => {
   const el = document.getElementById("char-count");
@@ -94,7 +133,11 @@ form.addEventListener("submit", async (event) => {
   showOnly(loadingBox);
 
   const payload = { message: inputEl.value };
+<<<<<<< HEAD
   if (modelEl.value) {
+=======
+  if (modelEl && modelEl.value) {
+>>>>>>> d8e841c (chore: clean up temporary logs and finalize spam classifier changes)
     payload.optional_model = modelEl.value;
   }
 
@@ -141,3 +184,5 @@ form.addEventListener("submit", async (event) => {
     submitBtn.disabled = false;
   }
 });
+
+updateCharCount();

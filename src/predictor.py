@@ -1,56 +1,55 @@
-﻿from pathlib import Path
+from pathlib import Path
 import re
 from typing import Any
 import joblib
-
-_FALLBACK_STOP_WORDS = {
-    "a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by",
-    "for", "from", "had", "has", "have", "he", "her", "hers", "him", "his",
-    "i", "if", "in", "into", "is", "it", "its", "me", "my", "no", "nor",
-    "not", "of", "on", "or", "our", "ours", "she", "so", "than", "that",
-    "the", "their", "theirs", "them", "then", "there", "these", "they",
-    "this", "those", "to", "too", "up", "very", "was", "we", "were", "what",
-    "when", "where", "which", "who", "whom", "why", "will", "with", "you",
-    "your", "yours",
-}
+import nltk
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
 
 
-def _load_nlp_tools() -> tuple[set[str], Any]:
-    try:
-        import nltk
-        from nltk.corpus import stopwords
-        from nltk.stem import WordNetLemmatizer
-
-        for pkg in ("stopwords", "wordnet", "omw-1.4"):
-            try:
-                nltk.data.find(f"corpora/{pkg}")
-            except LookupError:
-                nltk.download(pkg, quiet=True)
-
-        return set(stopwords.words("english")), WordNetLemmatizer()
-    except Exception:
-        return _FALLBACK_STOP_WORDS, None
+def _ensure_nltk() -> None:
+    for pkg in ("stopwords", "wordnet", "omw-1.4"):
+        try:
+            nltk.data.find(f"corpora/{pkg}")
+        except LookupError:
+            nltk.download(pkg, quiet=True)
 
 
-_STOP_WORDS, _LEMMATIZER = _load_nlp_tools()
+_ensure_nltk()
+_STOP_WORDS = set(stopwords.words("english"))
+_LEMMATIZER = WordNetLemmatizer()
+
+
+def _resolve_default_artifact() -> Path:
+    here = Path(__file__).resolve()
+    candidates = [
+        here.parent.parent / "artifacts" / "spam_pipeline.joblib",
+        here.parent.parent / "spam-classifier" / "artifacts" / "spam_pipeline.joblib",
+        Path("artifacts/spam_pipeline.joblib"),
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0]
+
+
+DEFAULT_ARTIFACT_PATH = _resolve_default_artifact()
 
 
 def preprocess_text(text: str) -> str:
     cleaned = str(text).lower()
     cleaned = re.sub(r"http\S+|www\.\S+", " ", cleaned)
     cleaned = re.sub(r"[^a-z\s]", " ", cleaned)
-    tokens = []
-    for tok in cleaned.split():
-        if tok in _STOP_WORDS or len(tok) <= 1:
-            continue
-        if _LEMMATIZER is not None:
-            tok = _LEMMATIZER.lemmatize(tok)
-        tokens.append(tok)
+    tokens = [
+        _LEMMATIZER.lemmatize(tok)
+        for tok in cleaned.split()
+        if tok not in _STOP_WORDS and len(tok) > 1
+    ]
     return " ".join(tokens)
 
 
-def normalize_whitespace(text: str) -> str:
-    return " ".join(str(text).split())
+def has_loaded_model(svc: Any) -> bool:
+    return bool(getattr(svc, "is_loaded", False))
 
 
 def format_percentage(score: float) -> str:
@@ -58,78 +57,55 @@ def format_percentage(score: float) -> str:
     return f"{clamped * 100:.2f}%"
 
 
-class SpamClassifierService:
+class SpamPredictorService:
     def __init__(self, artifact_path: Path | None = None) -> None:
-        root = Path(__file__).resolve().parent.parent
-        self.artifact_path = Path(artifact_path) if artifact_path else (root / "artifacts" / "spam_pipeline.joblib")
+        self.artifact_path = Path(artifact_path) if artifact_path else _resolve_default_artifact()
         self.vectorizer: Any = None
         self.models: dict[str, Any] = {}
-        self.default_model: str | None = None
-        self._loaded = False
-
-    def load(self) -> None:
-        if not self.artifact_path.exists():
-            raise FileNotFoundError(f"Model artifact not found at {self.artifact_path}")
-        payload = joblib.load(self.artifact_path)
-        self.vectorizer = payload["vectorizer"]
-        self.models = dict(payload["models"])
-        self.default_model = payload.get("default_model") or next(iter(self.models))
-        self._loaded = True
+        self.default_model: str = "LogisticRegression"
+        self.is_loaded: bool = False
+        self.load_artifact()
 
     def load_artifact(self) -> None:
-        try:
-            self.load()
-        except Exception:
-            self._loaded = False
+        if not self.artifact_path.exists():
+            self.artifact_path = _resolve_default_artifact()
+        if not self.artifact_path.exists():
+            self.is_loaded = False
+            return
+        payload = joblib.load(self.artifact_path)
+        self.vectorizer = payload.get("vectorizer")
+        self.models = dict(payload.get("models", {}))
+        self.default_model = payload.get("default_model") or next(iter(self.models), "LogisticRegression")
+        self.is_loaded = bool(self.vectorizer is not None and self.models)
 
-    @property
-    def is_loaded(self) -> bool:
-        return self._loaded and self.vectorizer is not None and bool(self.models)
-
-    def predict(self, message: str, model_name: str | None = None, optional_model: str | None = None) -> dict[str, Any]:
+    def predict(self, message: str, optional_model: str | None = None) -> dict[str, Any]:
         if not self.is_loaded:
             raise RuntimeError("Spam model artifact is not loaded.")
 
-        chosen_model_name = model_name or optional_model or self.default_model
-        if chosen_model_name not in self.models:
-            raise ValueError(f"Unknown model '{chosen_model_name}'. Available: {list(self.models)}")
+        model_name = optional_model if optional_model else self.default_model
+        if model_name not in self.models:
+            raise ValueError(f"Unknown model '{model_name}'. Available: {list(self.models.keys())}")
 
-        model = self.models[chosen_model_name]
+        clf = self.models[model_name]
         cleaned = preprocess_text(message)
         features = self.vectorizer.transform([cleaned])
-        raw_pred = str(model.predict(features)[0]).strip().lower()
-        is_spam = raw_pred == "spam"
+        pred_label = str(clf.predict(features)[0]).strip().lower()
+        is_spam = pred_label == "spam"
 
-        score = 0.5
-        if hasattr(model, "predict_proba"):
-            probs = model.predict_proba(features)[0]
-            classes = [str(c).strip().lower() for c in model.classes_]
-            if "spam" in classes:
-                score = float(probs[classes.index("spam")])
-        elif hasattr(model, "decision_function"):
-            margin = float(model.decision_function(features)[0])
-            score = 1.0 / (1.0 + (2.718281828459045 ** (-margin)))
-
-        score = max(0.0, min(1.0, round(score, 4)))
+        if hasattr(clf, "predict_proba"):
+            probs = clf.predict_proba(features)[0]
+            classes = [str(c).strip().lower() for c in clf.classes_]
+            spam_idx = classes.index("spam") if "spam" in classes else 1
+            spam_prob = float(probs[spam_idx])
+            confidence = float(max(probs))
+        else:
+            spam_prob = 1.0 if is_spam else 0.0
+            confidence = 1.0
 
         return {
             "prediction": "spam" if is_spam else "ham",
             "is_spam": is_spam,
-            "spam_probability": score,
-            "confidence_score": score if is_spam else round(1.0 - score, 4),
-            "model_used": chosen_model_name,
+            "spam_probability": round(max(0.0, min(1.0, spam_prob)), 4),
+            "confidence_score": round(max(0.0, min(1.0, confidence)), 4),
+            "model_used": model_name,
         }
-
-
-SpamPredictorService = SpamClassifierService
-
-
-def has_loaded_model(svc: Any) -> bool:
-    return bool(getattr(svc, "is_loaded", False))
-
-
-def list_available_models(svc: Any) -> list[str]:
-    models = getattr(svc, "models", None)
-    if isinstance(models, dict):
-        return list(models.keys())
-    return []
