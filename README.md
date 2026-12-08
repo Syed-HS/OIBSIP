@@ -1,4 +1,4 @@
-# OIBSIP — Oasis Infobyte Internship Projects
+﻿# OIBSIP — Oasis Infobyte Internship Projects
 
 ## Task 1: Car Price Valuation API & Web App
 - **Live Demo:** https://oibsip-car-price-valuation.onrender.com
@@ -30,3 +30,11 @@ python -m uvicorn backend.main:app --reload
 ## Live Deployment
 - **Backend API (Render):** https://spam-classification-5rdt.onrender.com (`GET /health`, `POST /predict`)
 - **Frontend UI:** Set `window.API_BASE_URL` to `https://spam-classification-5rdt.onrender.com` and configure `ALLOWED_ORIGINS` on Render for your frontend origin.
+
+## Live Deployment (Render)
+- Frontend (Static Site): https://spam-classifier1-b9sy.onrender.com
+- Backend API (FastAPI): https://spam-classification-5rdt.onrender.com
+  - Health check: `GET /health`
+  - Prediction: `POST /predict`
+  - API docs: `/docs`
+
