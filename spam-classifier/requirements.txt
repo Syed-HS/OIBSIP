@@ -1,0 +1,12 @@
+﻿pandas
+numpy
+scikit-learn
+nltk
+matplotlib
+wordcloud
+fastapi
+uvicorn
+pydantic
+joblib
+httpx
+pytest
