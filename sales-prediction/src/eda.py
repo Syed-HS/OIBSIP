@@ -14,6 +14,8 @@ REQUIRED_COLUMNS: tuple[str, ...] = ("TV", "Radio", "Newspaper", "Sales")
 FEATURE_COLUMNS: tuple[str, ...] = ("TV", "Radio", "Newspaper")
 TARGET_COLUMN: str = "Sales"
 
+CANONICAL_COLUMN_MAP: dict[str, str] = {col.lower(): col for col in REQUIRED_COLUMNS}
+
 
 def resolve_default_data_path() -> Path:
     """Resolve advertising.csv whether executed from repo root or sales-prediction/."""
@@ -29,12 +31,19 @@ def resolve_default_data_path() -> Path:
 
 
 def load_and_validate_data(csv_path: str | Path) -> pd.DataFrame:
-    """Load sales CSV, validate required columns, and coerce numeric types."""
+    """Load sales CSV, normalize column casing, validate required columns, and coerce numeric types."""
     path = Path(csv_path)
     if not path.exists():
         raise FileNotFoundError(f"Dataset not found at: {path}")
 
     df = pd.read_csv(path)
+    df = df.rename(
+        columns={
+            col: CANONICAL_COLUMN_MAP.get(col.strip().lower(), col.strip())
+            for col in df.columns
+        }
+    )
+
     missing = [col for col in REQUIRED_COLUMNS if col not in df.columns]
     if missing:
         raise ValueError(f"Missing required columns: {missing}")
