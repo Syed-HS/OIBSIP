@@ -2,16 +2,19 @@
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 
 from src.eda import FEATURE_COLUMNS, TARGET_COLUMN, load_and_validate_data, resolve_default_data_path
+
+BASE_DIR = Path(__file__).resolve().parent
+INDEX_HTML = BASE_DIR / "web" / "index.html"
 
 app = FastAPI(
     title="Advertising Sales Prediction API",
@@ -62,7 +65,9 @@ def load_model_on_startup() -> None:
 
 
 @app.get("/")
-def root() -> dict[str, str]:
+def root():
+    if INDEX_HTML.exists():
+        return FileResponse(INDEX_HTML)
     return {
         "service": "Advertising Sales Prediction API",
         "health": "/health",
