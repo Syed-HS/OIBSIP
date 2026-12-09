@@ -1,9 +1,11 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
@@ -15,6 +17,13 @@ app = FastAPI(
     title="Advertising Sales Prediction API",
     description="Predict Sales from TV, Radio, and Newspaper advertising spend.",
     version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["POST", "GET", "OPTIONS"],
+    allow_headers=["*"],
 )
 
 _model: Pipeline | None = None
@@ -52,6 +61,16 @@ def load_model_on_startup() -> None:
     _model = build_and_fit_model(data_path)
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    return {
+        "service": "Advertising Sales Prediction API",
+        "health": "/health",
+        "predict": "/predict",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -61,7 +80,10 @@ def health() -> dict[str, str]:
 def predict_sales(payload: PredictionRequest) -> PredictionResponse:
     if _model is None:
         raise HTTPException(status_code=503, detail="Model not initialized")
-    features = np.array([[payload.tv, payload.radio, payload.newspaper]], dtype=float)
+    features = pd.DataFrame(
+        [[payload.tv, payload.radio, payload.newspaper]],
+        columns=list(FEATURE_COLUMNS),
+    )
     pred = float(_model.predict(features)[0])
     return PredictionResponse(
         predicted_sales=round(pred, 4),
